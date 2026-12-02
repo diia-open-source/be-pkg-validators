@@ -22,20 +22,19 @@ export const availableMobileCodes: string[] = [
     '98',
     '99',
     '75',
-    '77,',
 ]
 
 /** Ukrainian mobile number in the `+380XXXXXXXXX` format. */
 export const phoneNumberValidation: ParameterValidation = {
     regexp: String.raw`^\+380(${availableMobileCodes.join('|')})\d{7}$`,
-    flags: ['i', 'g'],
+    flags: ['i'],
     errorMessage: 'Упс, ви ввели неправильний номер телефону. Використовуйте формат + 38 (0ХХ) ХХХ ХХ ХХ.',
 }
 
 /** Ukrainian mobile number in the `380XXXXXXXXX` format, without `+`. */
 export const phoneNumberWithoutPlusValidation: ParameterValidation = {
     regexp: String.raw`^380(${availableMobileCodes.join('|')})\d{7}$`,
-    flags: ['i', 'g'],
+    flags: ['i'],
     errorMessage: 'Упс, ви ввели неправильний номер телефону. Використовуйте формат 38 (0ХХ) ХХХ ХХ ХХ.',
 }
 
@@ -46,12 +45,9 @@ export const emailValidation: ParameterValidation = {
     errorMessage: 'Упс, ви ввели неправильний email. Виправте дані або спробуйте іншу пошту.',
 }
 
-/**
- * Email address like {@link emailValidation} whose top-level domain does not start with `ru` or `su`.
- * This also rejects unrelated domains such as `.run` or `.surf`.
- */
+/** Email address like {@link emailValidation} whose top-level domain is not `ru` or `su`. */
 export const emailRuValidation: ParameterValidation = {
-    regexp: String.raw`^([a-zA-Z0-9_%+-]{1,}\.){0,}[a-zA-Z0-9_%+-]{1,}@([a-zA-Z0-9_%+-]{1,}\.){1,}(?!ru|su)[A-Za-z]{2,64}$`,
+    regexp: String.raw`^([a-zA-Z0-9_%+-]{1,}\.){0,}[a-zA-Z0-9_%+-]{1,}@([a-zA-Z0-9_%+-]{1,}\.){1,}(?!(?:ru|su)$)[A-Za-z]{2,64}$`,
     flags: ['i'],
     errorMessage: 'Йой, це ж електронна адреса з російським доменом. Ми не можемо її прийняти. Спробуйте іншу скриньку, будь ласка.',
 }

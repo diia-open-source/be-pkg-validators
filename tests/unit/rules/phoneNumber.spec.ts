@@ -27,7 +27,7 @@ describe('phoneNumberValidationRule', () => {
         },
     ) //
 
-    it.each([['3801111111'], [`380${availableMobileCodes[0]}123`]])('test invalid phone number %s', (phoneNumber) => {
+    it.each([['3801111111'], [`380${availableMobileCodes[0]}123`], ['38077,1234567']])('test invalid phone number %s', (phoneNumber) => {
         expect(compiledRule({ phoneNumber })).toEqual([
             {
                 type: rule.getName(),

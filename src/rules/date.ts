@@ -3,21 +3,19 @@ import Fastest from 'fastest-validator'
 import { Rule, RuleValidator } from '../interfaces/rule.js'
 
 /**
- * `customDate` rule: a string containing a `DD.MM.YYYY` date.
+ * `customDate` rule: a `DD.MM.YYYY` string that is an existing calendar date.
  *
- * The default pattern is not anchored and does not check day/month ranges.
- * With `convert: true` the value is replaced with a `Date` at UTC midnight; out-of-range parts roll over,
- * e.g. `32.13.2024` becomes 2025-02-01.
+ * With `convert: true` the value is replaced with a `Date` at UTC midnight.
  *
  * @example
  * { birthDate: { type: 'customDate', convert: true } }
  */
 export class DateValidationRule implements Rule {
     /**
-     * @param checkPattern - Pattern the string must match.
+     * @param checkPattern - Pattern the string must match before it is split by `.` into day, month and year.
      */
     // oxlint-disable-next-line typescript/no-inferrable-types -- isolatedDeclarations requires explicit annotation
-    constructor(private readonly checkPattern: RegExp = /(?:\d{2}\.){2}\d{4}/) {}
+    constructor(private readonly checkPattern: RegExp = /^(?:\d{2}\.){2}\d{4}$/) {}
 
     getName(): string {
         return 'customDate'
@@ -32,34 +30,22 @@ export class DateValidationRule implements Rule {
          * Signature: function(value, field, parent, errors, context)
          */
         return ({ schema, messages }) => {
-            let sanitized = false
-            const src: string[] = [
-                `
-                if (typeof value !== 'string' || !${this.checkPattern.toString()}.test(value)) {
+            const sanitized = schema.convert === true
+            const source = `
+                var parts = typeof value === 'string' && ${this.checkPattern.toString()}.test(value) ? value.split('.') : null;
+                var date = parts && new Date(Date.UTC(+parts[2], parts[1] - 1, +parts[0]));
+                if (!date || date.getUTCFullYear() !== +parts[2] || date.getUTCMonth() !== parts[1] - 1 || date.getUTCDate() !== +parts[0]) {
                     ${validator.makeError({ type: 'customDate', actual: 'value', messages })}
+                    return value;
                 }
-            `,
-            ]
 
-            if (schema.convert === true) {
-                sanitized = true
-                src.push(`
-                    var origValue = value;
-                    if (!(value instanceof Date)) {
-                        var parts = origValue.split('.');
-                        value = new Date(Date.UTC(parts[2], parts[1] - 1, parts[0]));
-                        if (isNaN(value)) {
-                            ${validator.makeError({ type: 'customDate', actual: 'origValue', messages })}
-                        }
-                    }
-                `)
-            }
-
-            src.push('return value;')
+                ${sanitized ? 'value = date;' : ''}
+                return value;
+            `
 
             return {
                 sanitized,
-                source: src.join('\n'),
+                source,
             }
         }
     }
