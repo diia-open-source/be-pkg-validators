@@ -13,6 +13,11 @@ export default defineProject({
                 test: {
                     name: 'unit',
                     include: ['tests/unit/**/*.spec.ts'],
+                    typecheck: {
+                        enabled: true,
+                        include: ['tests/unit/**/*.spec-d.ts'],
+                        tsconfig: 'tests/tsconfig.json',
+                    },
                 },
             },
         ],

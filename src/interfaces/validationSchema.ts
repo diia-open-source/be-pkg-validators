@@ -33,7 +33,7 @@ interface BasicRule<T extends RuleType> {
     type: T
     optional?: boolean
     default?: unknown
-    null?: boolean
+    nullable?: boolean
 }
 
 interface Sanitazible {
@@ -51,7 +51,7 @@ export interface NumberRule extends BasicRule<'number'>, Sanitazible {
 }
 
 export interface ArrayRule<T = null> extends BasicRule<'array'> {
-    items?: ValidationProperty<T>
+    items?: ValidationProperty<T> | CommonRule
     empty?: boolean
     min?: number
     max?: number
@@ -137,7 +137,10 @@ type ComplexRule =
     | RecordRule<string, unknown>
     | VersionRule
 
-type ValidationProperty<T = null> = T extends null
+// null and undefined are removed first: a distributive match would send them to the catch-all branch and accept any rule
+type ValidationProperty<T = null> = PropertyRule<Exclude<T, null | undefined>>
+
+type PropertyRule<T> = [T] extends [never]
     ? ValidationRule
     : T extends string
       ? StringRule | EmailRule | VersionRule | BasicRule<'uuid' | 'phoneNumber' | 'internationalPhoneNumber'>
