@@ -2,6 +2,12 @@ import Fastest, { MessagesType } from 'fastest-validator'
 
 import { Rule, RuleValidator } from '../interfaces/rule.js'
 
+/**
+ * `buffer` rule: a `Buffer` or its JSON form `{ type: 'Buffer', data: [...] }`.
+ *
+ * @example
+ * { file: { type: 'buffer' } }
+ */
 export class BufferValidationRule implements Rule {
     getName(): string {
         return 'buffer'

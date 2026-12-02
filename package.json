@@ -1,6 +1,6 @@
 {
     "name": "@diia-inhouse/validators",
-    "version": "2.3.3",
+    "version": "3.0.0",
     "description": "Data validators package",
     "license": "SEE LICENCE IN LICENCE.md",
     "author": "diia-team",
@@ -32,15 +32,12 @@
     "dependencies": {
         "bson": "7.3.4",
         "fastest-validator": "1.19.1",
-        "lodash.frompairs": "4.0.1",
         "luxon": "3.7.2"
     },
     "devDependencies": {
-        "@diia-inhouse/configs": "7.5.0",
-        "@diia-inhouse/errors": "2.3.51",
+        "@diia-inhouse/configs": "7.6.0",
+        "@diia-inhouse/errors": "2.3.52",
         "@diia-inhouse/oxc-config": "6.2.2",
-        "@diia-inhouse/types": "14.13.3",
-        "@types/lodash.frompairs": "4.0.9",
         "@types/luxon": "3.7.6",
         "@types/node": "26.6.6",
         "@vitest/coverage-v8": "5.1.1",
@@ -54,8 +51,7 @@
         "vitest": "5.1.1"
     },
     "peerDependencies": {
-        "@diia-inhouse/errors": ">=2.0.0",
-        "@diia-inhouse/types": ">=13.1.0"
+        "@diia-inhouse/errors": ">=2.0.0"
     },
     "commitlint": {
         "extends": "@diia-inhouse/configs/dist/commitlint"

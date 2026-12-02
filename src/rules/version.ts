@@ -5,6 +5,11 @@ import { Rule, RuleValidator } from '../interfaces/rule.js'
 const PATTERN = /^v\d+$/
 
 /**
+ * `version` rule: a string like `v1`. When the schema has a non-empty `versions` list, the value must also be one of them.
+ *
+ * @example
+ * { version: { type: 'version', versions: ['v1', 'v2'] } }
+ *
  * @deprecated
  */
 export class VersionValidationRule implements Rule {

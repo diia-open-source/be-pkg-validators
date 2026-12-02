@@ -2,7 +2,20 @@ import Fastest from 'fastest-validator'
 
 import { Rule, RuleValidator } from '../interfaces/rule.js'
 
+/**
+ * `customDate` rule: a string containing a `DD.MM.YYYY` date.
+ *
+ * The default pattern is not anchored and does not check day/month ranges.
+ * With `convert: true` the value is replaced with a `Date` at UTC midnight; out-of-range parts roll over,
+ * e.g. `32.13.2024` becomes 2025-02-01.
+ *
+ * @example
+ * { birthDate: { type: 'customDate', convert: true } }
+ */
 export class DateValidationRule implements Rule {
+    /**
+     * @param checkPattern - Pattern the string must match.
+     */
     // oxlint-disable-next-line typescript/no-inferrable-types -- isolatedDeclarations requires explicit annotation
     constructor(private readonly checkPattern: RegExp = /(?:\d{2}\.){2}\d{4}/) {}
 

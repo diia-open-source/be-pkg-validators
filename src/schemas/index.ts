@@ -1,10 +1,8 @@
-import fromPairs from 'lodash.frompairs'
 import { DateTime } from 'luxon'
 
-import { AppVersions, PlatformType } from '@diia-inhouse/types'
+import { CheckerFunctionError, ListValidationSchema, ParameterValidation, StringRule } from '../interfaces/index.js'
 
-import { CheckerFunctionError, ListValidationSchema, ObjectRule, ParameterValidation, StringRule } from '../interfaces/index.js'
-
+/** Ukrainian mobile operator codes without the leading `0`, e.g. `67` for `067`. */
 export const availableMobileCodes: string[] = [
     '39',
     '50',
@@ -27,48 +25,43 @@ export const availableMobileCodes: string[] = [
     '77,',
 ]
 
+/** Ukrainian mobile number in the `+380XXXXXXXXX` format. */
 export const phoneNumberValidation: ParameterValidation = {
     regexp: String.raw`^\+380(${availableMobileCodes.join('|')})\d{7}$`,
     flags: ['i', 'g'],
     errorMessage: 'Упс, ви ввели неправильний номер телефону. Використовуйте формат + 38 (0ХХ) ХХХ ХХ ХХ.',
 }
 
+/** Ukrainian mobile number in the `380XXXXXXXXX` format, without `+`. */
 export const phoneNumberWithoutPlusValidation: ParameterValidation = {
     regexp: String.raw`^380(${availableMobileCodes.join('|')})\d{7}$`,
     flags: ['i', 'g'],
     errorMessage: 'Упс, ви ввели неправильний номер телефону. Використовуйте формат 38 (0ХХ) ХХХ ХХ ХХ.',
 }
 
+/** Email address with a top-level domain of 2 to 64 letters. */
 export const emailValidation: ParameterValidation = {
     regexp: String.raw`^([a-zA-Z0-9_%+-]{1,}\.){0,}[a-zA-Z0-9_%+-]{1,}@([a-zA-Z0-9_%+-]{1,}\.){1,}[A-Za-z]{2,64}$`,
     flags: ['i'],
     errorMessage: 'Упс, ви ввели неправильний email. Виправте дані або спробуйте іншу пошту.',
 }
 
+/**
+ * Email address like {@link emailValidation} whose top-level domain does not start with `ru` or `su`.
+ * This also rejects unrelated domains such as `.run` or `.surf`.
+ */
 export const emailRuValidation: ParameterValidation = {
     regexp: String.raw`^([a-zA-Z0-9_%+-]{1,}\.){0,}[a-zA-Z0-9_%+-]{1,}@([a-zA-Z0-9_%+-]{1,}\.){1,}(?!ru|su)[A-Za-z]{2,64}$`,
     flags: ['i'],
     errorMessage: 'Йой, це ж електронна адреса з російським доменом. Ми не можемо її прийняти. Спробуйте іншу скриньку, будь ласка.',
 }
 
-export const shortTextValidation: ParameterValidation = {
-    regexp: String.raw`^([a-z]|[а-яґєії]|\d|-|—|/|\s){1,10}$`,
-    flags: ['i'],
-    errorMessage: 'Введіть номер до 10 знаків, не використовуйте спецсимволи, окрім «-, /»',
-}
-
-export const zipValidation: ParameterValidation = {
-    regexp: String.raw`^\d{5}$`,
-    flags: [],
-    errorMessage: 'Введіть індекс з 5 цифр',
-}
-
-/** @deprecated use getListValidationSchema function instead */
-export const listValidationSchema: ListValidationSchema = {
-    skip: { type: 'number', convert: true, min: 0, optional: true },
-    limit: { type: 'number', convert: true, min: 0, max: 100, optional: true },
-}
-
+/**
+ * Builds a pagination schema with optional `skip` and `limit`, both converted to numbers.
+ *
+ * @param min - Lower bound for both `skip` and `limit`.
+ * @param max - Upper bound for `limit`.
+ */
 export function getListValidationSchema(min = 0, max = 100): ListValidationSchema {
     return {
         skip: { type: 'number', convert: true, min, optional: true },
@@ -76,33 +69,15 @@ export function getListValidationSchema(min = 0, max = 100): ListValidationSchem
     }
 }
 
-export const appVersionsValidationSchema: ObjectRule<AppVersions> = {
-    type: 'object',
-    props: {
-        versions: {
-            type: 'object',
-            optional: true,
-            props: fromPairs(
-                Object.values(PlatformType).map((platformType) => [
-                    platformType,
-                    { type: 'array', items: { type: 'string' }, optional: true },
-                ]),
-            ),
-        },
-        minVersion: {
-            type: 'object',
-            optional: true,
-            props: fromPairs(Object.values(PlatformType).map((platformType) => [platformType, { type: 'string', optional: true }])),
-        },
-        maxVersion: {
-            type: 'object',
-            optional: true,
-            props: fromPairs(Object.values(PlatformType).map((platformType) => [platformType, { type: 'string', optional: true }])),
-        },
-    },
-    optional: true,
-}
-
+/**
+ * Builds a rule for a non-empty string that luxon parses with `format`. The value stays a string.
+ *
+ * @param format - luxon format tokens; the default is an ISO 8601 UTC timestamp with milliseconds.
+ * @param optional - Allow `undefined` or `null`; an empty string is still rejected.
+ *
+ * @example
+ * { birthDate: getStringDateSchema('dd.MM.yyyy') }
+ */
 export function getStringDateSchema(format = `yyyy-MM-dd'T'HH:mm:ss.SSS'Z'`, optional = false): StringRule {
     return {
         type: 'string',

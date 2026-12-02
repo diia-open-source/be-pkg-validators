@@ -3,6 +3,12 @@ import Fastest from 'fastest-validator'
 import { Rule, RuleValidator } from '../interfaces/rule.js'
 import { availableMobileCodes } from '../schemas/index.js'
 
+/**
+ * `phoneNumber` rule: a Ukrainian mobile number without `+`: `380`, an operator code from {@link availableMobileCodes}, then 7 digits.
+ *
+ * @example
+ * { phone: { type: 'phoneNumber' } } // '380671234567'
+ */
 export class PhoneNumberValidationRule implements Rule {
     private checkPattern: RegExp
 

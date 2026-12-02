@@ -2,6 +2,13 @@ import Fastest from 'fastest-validator'
 
 import { Rule, RuleValidator } from '../interfaces/rule.js'
 
+/**
+ * `internationalPhoneNumber` rule: a string with a phone number in a loose international format:
+ * optional `+` and country code, optional area code in parentheses, digit groups separated by spaces, dots or dashes.
+ *
+ * @example
+ * { phone: { type: 'internationalPhoneNumber' } } // '+48 123 456 789', '+1 (555) 123-4567'
+ */
 export class InternationalPhoneNumberValidationRule implements Rule {
     private checkPattern = /^\+?\d{1,4}?[\s.-]?\(?\d{1,3}?\)?(?:[\s.-]?\d{1,4}){2}[\s.-]?\d{1,9}$/g
 
